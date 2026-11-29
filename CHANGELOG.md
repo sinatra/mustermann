@@ -2,6 +2,10 @@
 
 Mustermann follows [Semantic Versioning 2.0](http://semver.org/). Anything documented in the README or via YARD and not declared private is part of the public API.
 
+## Unreleased
+
+* Reject duplicate, uppercase, and reserved capture names on the fast compiler, as the full compiler does. [#162](https://github.com/sinatra/mustermann/issues/162)
+
 ## Stable Releases
 
 ### Mustermann 4.0.1 (2026-10-10)

@@ -876,6 +876,21 @@ describe Mustermann::Sinatra do
       expect { Mustermann::Sinatra.new('/:foo(/:bar)?/:bar?') }.
         to raise_error(Mustermann::CompileError, "can't use the same capture name twice: \"/:foo(/:bar)?/:bar?\"")
     end
+
+    example 'same name twice on a simple pattern' do
+      expect { Mustermann::Sinatra.new('/users/:id/posts/:id') }.
+        to raise_error(Mustermann::CompileError, "can't use the same capture name twice: \"/users/:id/posts/:id\"")
+    end
+
+    example 'capital letter on a simple pattern' do
+      expect { Mustermann::Sinatra.new('/:Foo') }.
+        to raise_error(Mustermann::CompileError, "capture name must start with underscore or lower case letter: \"/:Foo\"")
+    end
+
+    example 'reserved name on a simple pattern' do
+      expect { Mustermann::Sinatra.new('/:captures') }.
+        to raise_error(Mustermann::CompileError, "capture name can't be captures: \"/:captures\"")
+    end
   end
 
   context 'Regexp compatibility' do
