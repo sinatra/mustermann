@@ -30,6 +30,7 @@ module Mustermann
       # Must remain public to match AST::Pattern#to_ast visibility.
       def to_ast
         return super unless simple_pattern?
+        validate_fast_names
         ast = self.class.ast_cache.fetch(@string) { build_fast_ast }
         @param_converters ||= EMPTY_HASH
         ast
@@ -63,9 +64,32 @@ module Mustermann
 
       def compile(**options)
         return super unless simple_pattern?
-        result = fast_compile
-        @fast_match = true
-        result
+        begin
+          validate_fast_names
+          result = fast_compile
+          @fast_match = true
+          result
+        rescue CompileError => error
+          raise error.class, "#{error.message}: #{@string.inspect}", error.backtrace
+        end
+      end
+
+      def validate_fast_names
+        seen = []
+        @string.scan(SEGMENT_SCAN) do |_sep, cap, _chars|
+          next unless cap
+          name = cap[1..]
+          unless name =~ /^[a-z_]/
+            raise CompileError, "capture name must start with underscore or lower case letter"
+          end
+          if name == "captures" || name == "splat"
+            raise CompileError, "capture name can't be #{name}"
+          end
+          if seen.include?(name)
+            raise CompileError, "can't use the same capture name twice"
+          end
+          seen << name
+        end
       end
 
       def fast_compile
